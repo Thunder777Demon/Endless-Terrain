@@ -2,6 +2,10 @@ const canvas =  document.querySelector("#scene");
 const ctx = canvas.getContext("2d");
 const keys = new Set();
 let speed = 0;
+const maxSpeed = 360;
+const acceleration = 180;
+const braking = 260;
+const coasting = 45;
 let distance = 0;
 let score = 0;
 const scoreDisplay = document.querySelector("#coin-counter");
@@ -63,11 +67,11 @@ function draw(timestamp) {
     }
 
     if (keys.has("ArrowLeft")) {
-        speed = Math.max(0, speed - 180 * deltaTime);
+        speed = Math.max(0, speed - braking * deltaTime);
     }else if (keys.has("ArrowRight")) {
-        speed = Math.min(360, speed + 240 * deltaTime);
-    }else {
-        speed = Math.max(0, speed - 75 * deltaTime);
+        speed = Math.min(maxSpeed, speed + acceleration * deltaTime);
+    } else {
+        speed = Math.max(0, speed - coasting * deltaTime);
     }
 
     distance += speed * deltaTime;
