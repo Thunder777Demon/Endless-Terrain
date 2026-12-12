@@ -6,6 +6,7 @@ let distance = 0;
 let score = 0;
 const scoreDisplay = document.querySelector("#coin-counter");
 const speedDisplay = document.querySelector("#speed-counter");
+const crashMessage = document.querySelector("#crash-message");
 const coinPositions = [450, 720, 1120, 1510, 1780, 2240, 2630, 2910, 3370, 3820];
 
 const coins = coinPositions.map((x) => ({
@@ -16,6 +17,34 @@ const coins = coinPositions.map((x) => ({
 let nextCoinX = coinPositions[coinPositions.length - 1] + 300;
 let lastTime = 0;
 let carAngle = 0;
+let carLift = 0;
+let verticalVelocity = 0;
+let angularVelocity = 0;
+let airborne = false;
+let previousSlope = 0;
+let crashed = false;
+
+function restartGame() {
+    crashed= false;
+    speed = 0;
+    distance = 0;
+    score = 0;
+    carAngle = 0;
+    nextCoinX = coinPositions[coinPositions.length - 1] + 300;
+    carLift = 0;
+    verticalVelocity = 0;
+    angularVelocity = 0;
+    airborne = false;
+    previousSlope = 0;
+
+    coins.splice(coinPositions.length);
+    for (const coin of coins) {
+        coin.collected = false;
+    }
+
+    scoreDisplay.textContent = "Coins🪙: 0";
+    crashMessage.style.display = "none";
+}
 ctx.lineWidth = 3;
 
 function draw(timestamp) {
@@ -24,14 +53,16 @@ function draw(timestamp) {
         : Math.min((timestamp - lastTime) / 1000, 0.05);
 
     lastTime = timestamp;
-
-    if (keys.has("ArrowRight")) {
-        speed = Math.min(360, speed + 240 * deltaTime);
-    } else {
-        speed = Math.max(0,speed - 75 * deltaTime);
+    if (crashed) {
+        requestAnimationFrame(draw);
+        return;
     }
 
     if (keys.has("ArrowLeft")) {
+        speed = Math.max(0, speed - 180 * deltaTime);
+    }else if (keys.has("ArrowRight")) {
+        speed = Math.min(360, speed + 240 * deltaTime);
+    }else {
         speed = Math.max(0, speed - 75 * deltaTime);
     }
 
@@ -58,6 +89,22 @@ function draw(timestamp) {
         );
     };
 
+    const rearWheelX = carX - 34 * scale;
+    const frontWheelX = carX + 38 * scale;
+
+    const rearGroundY = groundY(rearWheelX);
+    const frontGroundY = groundY(frontWheelX);
+
+    const wheelY =
+        (rearGroundY + frontGroundY) / 2 - 13 * scale;
+
+    const slopeAngle = Math.atan2(
+        frontGroundY - rearGroundY,
+        frontWheelX - rearWheelX
+    );
+
+    carAngle +=
+        (slopeAngle - carAngle) * Math.min(1, deltaTime *8);
     const sky = ctx.createLinearGradient(0, 0, 0, height);
     sky.addColorStop(0, "#10142c");
     sky.addColorStop(0.55, "#292044");
@@ -146,19 +193,9 @@ function draw(timestamp) {
         ctx.stroke();
     }
 
-    const rearWheelX = carX - 34 * scale;
-    const frontWheelX = carX + 38 * scale;
-    const wheelY = groundY(carX) - 13 * scale;
-    const targetAngle = Math.atan2(
-        groundY(carX + 20) - groundY(carX - 20),
-        40
-    );
-
-    carAngle += (targetAngle - carAngle) * Math.min(1, deltaTime * 8);
-
     ctx.save();
     ctx.translate(carX, wheelY);
-    ctx.rotate(carAngle *2);
+    ctx.rotate(carAngle);
     ctx.translate(-carX, -wheelY);
 
     for (const wheelX of [rearWheelX, frontWheelX]) {
@@ -223,6 +260,10 @@ function draw(timestamp) {
 }
 
 window.addEventListener("keydown", (event) => {
+    if (event.key.toLowerCase() === "r" && crashed) {
+        restartGame();
+        return;
+    }
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
         event.preventDefault();
         keys.add(event.key);

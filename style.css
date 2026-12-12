@@ -75,3 +75,17 @@ body {
     font-weight: 700;
     text-shadow: 0 2px 12px #080a16;
 }
+#crash-message {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 20px 28px;
+    color:white;
+    background: #10142c;
+    border: 2px solid #ff5b83;
+    font-size: 22px;
+    font-width: 700;
+    text-align: center;
+}
