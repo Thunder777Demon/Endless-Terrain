@@ -17,6 +17,8 @@ const coins = coinPositions.map((x) => ({
 let nextCoinX = coinPositions[coinPositions.length - 1] + 300;
 let lastTime = 0;
 let carAngle = 0;
+let chassisY = null;
+let chassisVelocityY = 0;
 let carLift = 0;
 let verticalVelocity = 0;
 let angularVelocity = 0;
@@ -30,6 +32,8 @@ function restartGame() {
     distance = 0;
     score = 0;
     carAngle = 0;
+    chassisY = null;
+    chassisVelocityY = 0;
     nextCoinX = coinPositions[coinPositions.length - 1] + 300;
     carLift = 0;
     verticalVelocity = 0;
@@ -95,8 +99,27 @@ function draw(timestamp) {
     const rearGroundY = groundY(rearWheelX);
     const frontGroundY = groundY(frontWheelX);
 
-    const wheelY =
-        (rearGroundY + frontGroundY) / 2 - 13 * scale;
+    const targetWheelY =
+        (rearGroundY + frontGroundY) / 2- 13 * scale;
+
+    if (chassisY === null) {
+        chassisY = targetWheelY;
+    }
+
+    const gravity = 900;
+    const springStrength = 80;
+    const damping = 10;
+    const springRestY = targetWheelY - gravity / springStrength;
+
+    const verticalAcceleration = 
+        gravity +
+        (springRestY - chassisY) * springStrength -
+        chassisVelocityY * damping;
+
+    chassisVelocityY += verticalAcceleration * deltaTime;
+    chassisY += chassisVelocityY * deltaTime;
+
+    const wheelY = chassisY;
 
     const slopeAngle = Math.atan2(
         frontGroundY - rearGroundY,
