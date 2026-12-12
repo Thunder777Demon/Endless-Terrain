@@ -14,6 +14,7 @@ const coins = coinPositions.map((x) => ({
 
 let nextCoinX = coinPositions[coinPositions.length - 1] + 300;
 let lastTime = 0;
+let carAngle = 0;
 ctx.lineWidth = 3;
 
 function draw(timestamp) {
@@ -146,6 +147,17 @@ function draw(timestamp) {
     const rearWheelX = carX - 34 * scale;
     const frontWheelX = carX + 38 * scale;
     const wheelY = groundY(carX) - 13 * scale;
+    const targetAngle = Math.atan2(
+        groundY(carX + 20) - groundY(carX - 20),
+        40
+    );
+
+    carAngle += (targetAngle - carAngle) * Math.min(1, deltaTime * 8);
+
+    ctx.save();
+    ctx.translate(carX, wheelY);
+    ctx.rotate(carAngle *2);
+    ctx.translate(-carX, -wheelY);
 
     for (const wheelX of [rearWheelX, frontWheelX]) {
         ctx.beginPath();
@@ -203,6 +215,7 @@ function draw(timestamp) {
   ctx.strokeStyle = "#ffd3bd";
   ctx.lineWidth = 6 * scale;
   ctx.stroke();
+  ctx.restore();
 
   requestAnimationFrame(draw);
 }
