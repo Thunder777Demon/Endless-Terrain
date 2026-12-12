@@ -5,6 +5,7 @@ let speed = 0;
 let distance = 0;
 let score = 0;
 const scoreDisplay = document.querySelector("#coin-counter");
+const speedDisplay = document.querySelector("#speed-counter");
 const coinPositions = [450, 720, 1120, 1510, 1780, 2240, 2630, 2910, 3370, 3820];
 
 const coins = coinPositions.map((x) => ({
@@ -35,6 +36,7 @@ function draw(timestamp) {
     }
 
     distance += speed * deltaTime;
+    speedDisplay.textContent = "Speed🏎️: "+ Math.round(speed);
 
     const width = window.innerWidth;
     const height = window.innerHeight;

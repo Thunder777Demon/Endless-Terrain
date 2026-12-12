@@ -66,3 +66,12 @@ body {
     font-weight: 700;
     text-shadow: 0 2px 12px #080a16
 }
+#speed-counter {
+    position: absolute;
+    top: 54px;
+    right: 32px;
+    color: #78a0ff;
+    font-size: 16px;
+    font-weight: 700;
+    text-shadow: 0 2px 12px #080a16;
+}
