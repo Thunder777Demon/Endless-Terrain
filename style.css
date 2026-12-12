@@ -56,3 +56,13 @@ body {
     font-size:14px;
     font-weight: 400;
 }
+
+#coin-counter {
+    position: absolute;
+    top: 24px;
+    right: 32px;
+    color: #ffd166;
+    font-size: 18px;
+    font-weight: 700;
+    text-shadow: 0 2px 12px #080a16
+}

@@ -3,6 +3,16 @@ const ctx = canvas.getContext("2d");
 const keys = new Set();
 let speed = 0;
 let distance = 0;
+let score = 0;
+const scoreDisplay = document.querySelector("#coin-counter");
+const coinPositions = [450, 720, 1120, 1510, 1780, 2240, 2630, 2910, 3370, 3820];
+
+const coins = coinPositions.map((x) => ({
+    x,
+    collected: false
+}));
+
+let nextCoinX = coinPositions[coinPositions.length - 1] + 300;
 let lastTime = 0;
 ctx.lineWidth = 3;
 
@@ -101,6 +111,37 @@ function draw(timestamp) {
     ctx.strokeStyle = "#6386ff";
     ctx.lineWidth = 3;
     ctx.stroke();
+
+    while (nextCoinX < distance + width - carX + 400) {
+        coins.push({
+            x: nextCoinX,
+            collected: false
+        });
+
+        nextCoinX += 260 + Math.random() * 300;
+    }
+
+    for (const coin of coins) {
+        const coinX = coin.x - distance + carX;
+        const coinY = groundY(coinX) - 55;
+
+        if (!coin.collected && Math.abs(coin.x - distance) < 28) {
+            coin.collected = true;
+            score++;
+            scoreDisplay.textContent = "Coins🪙: " + score;
+        }
+
+        if (coin.collected || coinX < -20 || coinX > width + 20) {
+            continue;
+        }
+        ctx.beginPath();
+        ctx.arc(coinX, coinY, 12, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffd166";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#fff0a6";
+        ctx.stroke();
+    }
 
     const rearWheelX = carX - 34 * scale;
     const frontWheelX = carX + 38 * scale;
