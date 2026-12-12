@@ -1,0 +1,141 @@
+const canvas =  document.querySelector("#scene");
+const ctx = canvas.getContext("2d");
+ctx.lineWidth = 3;
+
+function draw() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    
+    const scale = Math.max(0.65, Math.min(1.2, Math.min(width / 900, height/ 600)));
+    const groundY = (x) =>
+        height * 0.75 +
+        Math.sin(x * 0.005) * height * 0.045 +
+        Math.sin(x * 0.012 + 1.4) * height * 0.018;
+
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, "#10142c");
+    sky.addColorStop(0.55, "#292044");
+    sky.addColorStop(1, "#10152b");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    const glow = ctx.createRadialGradient(
+        width * 0.72, height * 0.3, 5,
+        width * 0.72, height * 0.3, height * 0.42
+    );
+    glow.addColorStop(0, "rgba(255, 75, 135, 0.24)");
+    glow.addColorStop(1,  "rgba(255, 75, 135, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.fillStyle = "#ffb8d2";
+    for (let i = 0; i < 32; i++) {
+        const x = (i * 137 + 41) % width;
+        const y = (i * 83+ 29) % Math.max(1, height * 0.56);
+        ctx.globalAlpha = 0.35 + (i % 4) * 0.12;
+        ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    for (let x = 0; x <= width; x+=8) {
+        ctx.lineTo(x, groundY(x) + 35 * scale);
+    }
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fillStyle = "#202c55";
+    ctx.fill();
+
+    ctx.beginPath();
+    for (let x=0; x <= width; x+= 8) {
+        const y = groundY(x);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fillStyle = "#10182d";
+    ctx.fill();
+
+    ctx.beginPath();
+    for (let x = 0; x <= width; x+= 8) {
+        const y = groundY(x);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = "#6386ff";
+    ctx.linewidth = 3;
+    ctx.stroke();
+
+    const carX = width * 0.4;
+    const rearWheelX = carX - 34 * scale;
+    const frontWheelX = carX + 38 * scale;
+    const wheelY = groundY(carX) - 13 * scale;
+
+    for (const wheelX of [rearWheelX, frontWheelX]) {
+        ctx.beginPath();
+        ctx.arc(wheelX, wheelY, 13 * scale, 0, Math.PI * 2);
+        ctx.fillStyle = "#090b16";
+        ctx.fill();
+        ctx.lineWidth = 4 * scale;
+        ctx.strokeStyle = "#ff5b83";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(wheelX, wheelY, 4 * scale, 0, Math.PI * 2);
+        ctx.fillStyle = "#78a0ff";
+        ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(carX - 61 * scale, wheelY - 18 * scale);
+    ctx.lineTo(carX - 42 * scale, wheelY - 34 * scale);
+    ctx.lineTo(carX + 25 * scale, wheelY - 34* scale);
+    ctx.lineTo(carX + 53 * scale, wheelY - 18 * scale);
+    ctx.lineTo(carX + 57 * scale, wheelY + 10 * scale);
+    ctx.lineTo(carX -58 * scale, wheelY - 10 * scale);
+    ctx.closePath();
+    ctx.fillStyle = "#ed3f70";
+    ctx.fill();
+
+    ctx.fillStyle = "#ff91b2";
+    ctx.fillRect(carX - 28 * scale, wheelY - 25 * scale, 32 * scale, 15 * scale);
+
+    ctx.fillStyle = "#ffd1df";
+    ctx.fillRect(carX - 28 * scale, wheelY - 25 * scale, 9 * scale, 5 * scale);
+
+    ctx.lineCap ="round";
+    ctx.lineJoin = "round";
+
+    ctx.beginPath();
+    ctx.arc(carX - 3 * scale, wheelY - 55 * scale, 10 * scale, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffd3bd";
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(carX - 3 * scale, wheelY - 44 * scale);
+  ctx.lineTo(carX - 7 * scale, wheelY - 25 * scale);
+  ctx.lineTo(carX + 12 * scale, wheelY - 16 * scale);
+  ctx.moveTo(carX - 6 * scale, wheelY - 25 * scale);
+  ctx.lineTo(carX - 24 * scale, wheelY - 17 * scale);
+  ctx.strokeStyle = "#68a0ff";
+  ctx.lineWidth = 9 * scale;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(carX - 2 * scale, wheelY - 38 * scale);
+  ctx.lineTo(carX + 18 * scale, wheelY - 30 * scale);
+  ctx.strokeStyle = "#ffd3bd";
+  ctx.lineWidth = 6 * scale;
+  ctx.stroke();
+}
+
+window.addEventListener("resize", draw);
+draw();

@@ -1,0 +1,58 @@
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+.game {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+body {
+    background: #080a16;
+    color: #fff;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.game,
+#scene {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.hud {
+    position: fixed;
+    inset: 0;
+    padding: clamp(20px, 4vw, 48px);
+    pointer-events: none;
+}
+
+.brand {
+    font-size:15px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+}
+
+.brand span {
+    color: #ff5b83;
+}
+
+.message {
+    position:absolute;
+    left: clamp(20px, 4vw, 48px);
+    bottom: clamp(24px, 3vw, 32px);
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.4;
+    text-shadow: 0 2px 18px #080a16;
+}
+
+.message small {
+    color: #c2c7e6;
+    font-size:14px;
+    font-weight: 400;
+}
