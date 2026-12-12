@@ -1,8 +1,30 @@
 const canvas =  document.querySelector("#scene");
 const ctx = canvas.getContext("2d");
+const keys = new Set();
+let speed = 0;
+let distance = 0;
+let lastTime = 0;
 ctx.lineWidth = 3;
 
-function draw() {
+function draw(timestamp) {
+    const deltaTime = lastTime === 0
+        ? 0
+        : Math.min((timestamp - lastTime) / 1000, 0.05);
+
+    lastTime = timestamp;
+
+    if (keys.has("ArrowRight")) {
+        speed = Math.min(360, speed + 240 * deltaTime);
+    } else {
+        speed = Math.max(0,speed - 75 * deltaTime);
+    }
+
+    if (keys.has("ArrowLeft")) {
+        speed = Math.max(0, speed - 75 * deltaTime);
+    }
+
+    distance += speed * deltaTime;
+
     const width = window.innerWidth;
     const height = window.innerHeight;
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -12,10 +34,16 @@ function draw() {
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     
     const scale = Math.max(0.65, Math.min(1.2, Math.min(width / 900, height/ 600)));
-    const groundY = (x) =>
-        height * 0.75 +
-        Math.sin(x * 0.005) * height * 0.045 +
-        Math.sin(x * 0.012 + 1.4) * height * 0.018;
+    const carX = width * 0.4;
+    const groundY = (x) => {
+        const worldX = distance + x - carX;
+
+        return (
+            height * 0.75 +
+            Math.sin(worldX * 0.005) * height * 0.045 +
+            Math.sin(worldX * 0.012 + 1.4) * height * 0.018
+        );
+    };
 
     const sky = ctx.createLinearGradient(0, 0, 0, height);
     sky.addColorStop(0, "#10142c");
@@ -71,10 +99,9 @@ function draw() {
         else ctx.lineTo(x, y);
     }
     ctx.strokeStyle = "#6386ff";
-    ctx.linewidth = 3;
+    ctx.lineWidth = 3;
     ctx.stroke();
 
-    const carX = width * 0.4;
     const rearWheelX = carX - 34 * scale;
     const frontWheelX = carX + 38 * scale;
     const wheelY = groundY(carX) - 13 * scale;
@@ -135,7 +162,21 @@ function draw() {
   ctx.strokeStyle = "#ffd3bd";
   ctx.lineWidth = 6 * scale;
   ctx.stroke();
+
+  requestAnimationFrame(draw);
 }
 
-window.addEventListener("resize", draw);
-draw();
+window.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        keys.add(event.key);
+    }
+});
+
+window.addEventListener("keyup", (event) => {
+    keys.delete(event.key);
+});
+
+window.addEventListener("blur", () => keys.clear());
+
+requestAnimationFrame(draw);
