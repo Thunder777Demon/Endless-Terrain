@@ -23,11 +23,9 @@ let lastTime = 0;
 let carAngle = 0;
 let chassisY = null;
 let chassisVelocityY = 0;
-let carLift = 0;
-let verticalVelocity = 0;
-let angularVelocity = 0;
 let airborne = false;
 let previousSlope = 0;
+let airborneVelocity = 0;
 let crashed = false;
 
 function restartGame() {
@@ -43,6 +41,7 @@ function restartGame() {
     verticalVelocity = 0;
     angularVelocity = 0;
     airborne = false;
+    airborneVelocity = 0;
     previousSlope = 0;
 
     coins.splice(coinPositions.length);
@@ -97,38 +96,46 @@ function draw(timestamp) {
         );
     };
 
-    const rearWheelX = carX - 34 * scale;
+    const rearWheelX = carX -34 * scale;
     const frontWheelX = carX + 38 * scale;
 
     const rearGroundY = groundY(rearWheelX);
     const frontGroundY = groundY(frontWheelX);
 
     const targetWheelY =
-        (rearGroundY + frontGroundY) / 2- 13 * scale;
-
-    if (chassisY === null) {
-        chassisY = targetWheelY;
-    }
-
-    const gravity = 900;
-    const springStrength = 80;
-    const damping = 10;
-    const springRestY = targetWheelY - gravity / springStrength;
-
-    const verticalAcceleration = 
-        gravity +
-        (springRestY - chassisY) * springStrength -
-        chassisVelocityY * damping;
-
-    chassisVelocityY += verticalAcceleration * deltaTime;
-    chassisY += chassisVelocityY * deltaTime;
-
-    const wheelY = chassisY;
+        (rearGroundY + frontGroundY) / 2-13 * scale;
 
     const slopeAngle = Math.atan2(
         frontGroundY - rearGroundY,
         frontWheelX - rearWheelX
     );
+
+    if (chassisY === null) {
+        chassisY = targetWheelY;
+    }
+
+    if (airborne) {
+        airborneVelocity += 900 * deltaTime;
+        chassisY += airborneVelocity * deltaTime;
+
+        if (chassisY >= targetWheelY) {
+            chassisY = targetWheelY;
+            airborne = false;
+            airborneVelocity = 0;
+            chassisVelocityY = 0;
+        }
+    } else {
+        const springRestY = targetWheelY - 900 / 80;
+        const verticalAcceleration =
+            900 +
+            (springRestY - chassisY) * 80 -
+            chassisVelocityY * 10;
+
+        chassisVelocityY += verticalAcceleration * deltaTime;
+        chassisY += chassisVelocityY * deltaTime;
+    }
+
+    const wheelY = chassisY;
 
     carAngle +=
         (slopeAngle - carAngle) * Math.min(1, deltaTime *8);
