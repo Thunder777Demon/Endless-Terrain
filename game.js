@@ -10,7 +10,8 @@ let distance = 0;
 let score = 0;
 const scoreDisplay = document.querySelector("#coin-counter");
 const speedDisplay = document.querySelector("#speed-counter");
-const crashMessage = document.querySelector("#crash-message");
+const gameOverScreen = document.querySelector("#game-over");
+const restartButton = document.querySelector("#restart-button");
 const coinPositions = [450, 720, 1120, 1510, 1780, 2240, 2630, 2910, 3370, 3820];
 
 const coins = coinPositions.map((x) => ({
@@ -133,9 +134,8 @@ function endRun() {
 
     crashed = true;
     speed = 0;
-    if (crashMessage) {
-        crashMessage.style.display = "block";
-    }
+    stopEngineSound();
+    gameOverScreen.hidden = false;
 }
 
 function restartGame() {
@@ -157,10 +157,9 @@ function restartGame() {
     }
 
     scoreDisplay.textContent = "Coins🪙: 0";
-    if (crashMessage) {
-        crashMessage.style.display = "none";
-    }
+    gameOverScreen.hidden = true;
 }
+restartButton.addEventListener("click", restartGame);
 ctx.lineWidth = 3;
 
 const BIOMES = ["hills", "bridge", "snow", "rock"];
