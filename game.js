@@ -21,13 +21,19 @@ const coins = coinPositions.map((x) => ({
 let nextCoinX = coinPositions[coinPositions.length - 1] + 300;
 let lastTime = 0;
 let carAngle = 0;
-let chassisY = null;
 let chassisVelocityY = 0;
-let airborne = false;
-let previousSlope = 0;
-let airborneVelocity = 0;
+let wheelieAngle = 0;
+let tippingOver = false;
 let angularVelocity = 0;
 let crashed = false;
+
+function endRun() {
+    if (crashed) return;
+
+    crashed = true;
+    speed = 0;
+    crashMessage.style.display = "block";
+}
 
 function restartGame() {
     crashed= false;
@@ -35,13 +41,12 @@ function restartGame() {
     distance = 0;
     score = 0;
     carAngle = 0;
-    chassisY = null;
     chassisVelocityY = 0;
     nextCoinX = coinPositions[coinPositions.length - 1] + 300;
     angularVelocity = 0;
-    airborne = false;
-    airborneVelocity = 0;
-    previousSlope = 0;
+    wheelieAngle = 0;
+    angularVelocity = 0;
+    tippingOver = false;
 
     coins.splice(coinPositions.length);
     for (const coin of coins) {
@@ -109,62 +114,45 @@ function draw(timestamp) {
         frontWheelX - rearWheelX
     );
 
-    const reachedCrest =
-        previousSlope < 0 &&
-        slopeAngle >= 0 &&
-        speed >= 300;
-    if (!airborne && reachedCrest) {
-        airborne = true;
-        airborneVelocity = -Math.min(180, speed * 0.45);
-    }
+    const wheelY = rearGroundY - 13 * scale;
+    const speedRatio = Math.min(1, speed / maxSpeed);
 
-    previousSlope = slopeAngle;
+    if (!tippingOver) {
+        let angularAcceleration;
 
-    if (chassisY === null) {
-        chassisY = targetWheelY;
-    }
-
-    if (airborne) {
-        airborneVelocity += 900 * deltaTime;
-        chassisY += airborneVelocity * deltaTime;
-
-        if (chassisY >= targetWheelY) {
-            chassisY = targetWheelY;
-            airborne = false;
-            angularVelocity = 0;
-            airborneVelocity = 0;
-            chassisVelocityY = 0;
+        if (keys.has("ArrowRight") && speed > 0) {
+            angularAcceleration = -0.9 * speedRatio;
+        } else if (keys.has("ArrowLeft")) {
+            angularAcceleration = wheelieAngle < 0 ? 1.5 : -wheelieAngle * 3;
+        } else {
+            angularAcceleration = -wheelieAngle * 2.5;
         }
 
-    } else {
-        const springRestY = targetWheelY - 900 / 80;
-        const verticalAcceleration =
-            900 +
-            (springRestY - chassisY) * 80 -
-            chassisVelocityY * 10;
+        angularVelocity += angularAcceleration * deltaTime;
+        angularVelocity *= Math.exp(-1.8 * deltaTime);
+        wheelieAngle += angularVelocity * deltaTime;
 
-        chassisVelocityY += verticalAcceleration * deltaTime;
-        chassisY += chassisVelocityY * deltaTime;
+        if (wheelieAngle <= -Math.PI / 2) {
+            tippingOver = true;
+            angularVelocity = Math.min(angularVelocity, -0.2);
+        }
+    }else {
+        angularVelocity -= 1.5 * deltaTime;
+        wheelieAngle += angularVelocity * deltaTime;
     }
+    carAngle = slopeAngle + wheelieAngle;
 
-    const wheelY = chassisY;
+    const headOffsetX = carX - 3 * scale - rearWheelX;
+    const headOffsetY = -55 * scale;
+    const headX =
+        rearWheelX + headOffsetX * Math.cos(carAngle) -
+        headOffsetY * Math.sin(carAngle);
+    const headY =
+        wheelY + headOffsetX * Math.sin(carAngle) +
+        headOffsetY * Math.cos(carAngle);
 
-    if (airborne) {
-        const targetAngularVelocity = keys.has("ArrowRight")
-            ? -0.8
-            : keys.has("ArrowLeft")
-                ? 0.8
-                : 0;
-
-            angularVelocity +=
-                (targetAngularVelocity - angularVelocity) *
-                Math.min(1, deltaTime * 4);
-
-            carAngle += angularVelocity * deltaTime;
-    } else {
-        angularVelocity = 0;
-        carAngle +=
-            (slopeAngle - carAngle) * Math.min(1, deltaTime * 4);
+    if (headY + 10 * scale >= groundY(headX)) {
+        endRun();
     }
     const sky = ctx.createLinearGradient(0, 0, 0, height);
     sky.addColorStop(0, "#10142c");
@@ -255,9 +243,9 @@ function draw(timestamp) {
     }
 
     ctx.save();
-    ctx.translate(carX, wheelY);
+    ctx.translate(rearWheelX, wheelY);
     ctx.rotate(carAngle);
-    ctx.translate(-carX, -wheelY);
+    ctx.translate(-rearWheelX, -wheelY);
 
     for (const wheelX of [rearWheelX, frontWheelX]) {
         ctx.beginPath();
