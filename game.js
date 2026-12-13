@@ -133,7 +133,9 @@ function endRun() {
 
     crashed = true;
     speed = 0;
-    crashMessage.style.display = "block";
+    if (crashMessage) {
+        crashMessage.style.display = "block";
+    }
 }
 
 function restartGame() {
@@ -155,9 +157,20 @@ function restartGame() {
     }
 
     scoreDisplay.textContent = "Coins🪙: 0";
-    crashMessage.style.display = "none";
+    if (crashMessage) {
+        crashMessage.style.display = "none";
+    }
 }
 ctx.lineWidth = 3;
+
+const BIOMES = ["hills", "bridge", "snow", "rock"];
+const BIOME_LENGTH = 1800;
+
+function terrainTypeAt(worldX) {
+    const section = Math.floor(worldX / BIOME_LENGTH);
+    const index = ((section % BIOMES.length) + BIOMES.length) % BIOMES.length;
+    return BIOMES[index];
+}
 
 function draw(timestamp) {
     const deltaTime = lastTime === 0
@@ -201,12 +214,27 @@ function draw(timestamp) {
     const carX = width * 0.4;
     const groundY = (x) => {
         const worldX = distance + x - carX;
+        const type = terrainTypeAt(worldX);
+        const sectionX = ((worldX % BIOME_LENGTH) + BIOME_LENGTH) % BIOME_LENGTH;
+        const edgeFade = Math.max(
+            0,
+            Math.min(1, sectionX / 220, (BIOME_LENGTH - sectionX) / 220)
+        );
 
-        return (
+        let y =
             height * 0.75 +
             Math.sin(worldX * 0.005) * height * 0.045 +
-            Math.sin(worldX * 0.012 + 1.4) * height * 0.018
-        );
+            Math.sin(worldX * 0.012 + 1.4) * height * 0.018;
+
+        if (type === "bridge") {
+            y += (height *  0.73 - y) * edgeFade;
+        } else if (type === "snow") {
+            y += Math.sin(worldX * 0.018) * height * 0.006 * edgeFade;
+        }else if (type === "rock") {
+            y += Math.sin(worldX * 0.03) * height * 0.012 * edgeFade;
+        }
+
+        return y;
     };
 
     const rearWheelX = carX -34 * scale;
@@ -263,30 +291,41 @@ function draw(timestamp) {
     if (headY + 10 * scale >= groundY(headX)) {
         endRun();
     }
+    
     const sky = ctx.createLinearGradient(0, 0, 0, height);
-    sky.addColorStop(0, "#10142c");
-    sky.addColorStop(0.55, "#292044");
-    sky.addColorStop(1, "#10152b");
+    sky.addColorStop(0, "#75d5f5");
+    sky.addColorStop(1, "#e2f8ff");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, height);
 
-    const glow = ctx.createRadialGradient(
-        width * 0.72, height * 0.3, 5,
-        width * 0.72, height * 0.3, height * 0.42
-    );
-    glow.addColorStop(0, "rgba(255, 75, 135, 0.24)");
-    glow.addColorStop(1,  "rgba(255, 75, 135, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, height);
+    const mountainOffset = (distance * 0.12) % 360;
+    for (let x = -360 - mountainOffset; x < width + 360; x += 360) {
+        ctx.beginPath();
+        ctx.moveTo(x, height * 0.76);
+        ctx.lineTo(x + 150, height * 0.38);
+        ctx.lineTo(x + 300, height * 0.76);
+        ctx.closePath();
+        ctx.fillStyle = "#9bd8ce";
+        ctx.fill();
 
-    ctx.fillStyle = "#ffb8d2";
-    for (let i = 0; i < 32; i++) {
-        const x = (i * 137 + 41) % width;
-        const y = (i * 83+ 29) % Math.max(1, height * 0.56);
-        ctx.globalAlpha = 0.35 + (i % 4) * 0.12;
-        ctx.fillRect(x, y, 2, 2);
+        ctx.beginPath();
+        ctx.moveTo(x + 130, height * 0.76);
+        ctx.lineTo(x + 250, height * 0.48);
+        ctx.lineTo(x + 390, height * 0.76);
+        ctx.closePath();
+        ctx.fillStyle = "#b4e5d9";
+        ctx.fill();
     }
-    ctx.globalAlpha = 1;
+
+    const cloudOffset = (distance *0.05) % 260;
+    for (let x = -260 - cloudOffset; x < width + 260; x += 260) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+        ctx.beginPath();
+        ctx.ellipse(x + 45, height * 0.22, 32, 13, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + 72, height *0.2, 25, 17, 0,0, Math.PI * 2);
+        ctx.ellipse(x + 98, height * 0.22, 30, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+    }
 
     ctx.beginPath();
     ctx.moveTo(0, height);
@@ -307,18 +346,35 @@ function draw(timestamp) {
     ctx.lineTo(width, height);
     ctx.lineTo(0, height);
     ctx.closePath();
-    ctx.fillStyle = "#10182d";
+    ctx.fillStyle = "#76513b";
     ctx.fill();
 
-    ctx.beginPath();
-    for (let x = 0; x <= width; x+= 8) {
-        const y = groundY(x);
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+    for (let x = 0; x < width; x += 8) {
+        const endX = Math.min(width, x + 8);
+        const type = terrainTypeAt(distance + x - carX);
+
+        ctx.beginPath();
+        ctx.moveTo(x, groundY(x));
+        ctx.lineTo(endX, groundY(endX));
+        ctx.lineWidth = 6;
+        ctx.strokeStyle =
+            type === "snow" ? "#f2fbff" :
+            type === "rock" ? "#89939e" :
+            type === "bridge" ? "#b77743" :
+            "#65bd52";
+        ctx.stroke();
     }
-    ctx.strokeStyle = "#6386ff";
-    ctx.lineWidth = 3;
-    ctx.stroke();
+
+    for (let x = 0; x < width; x += 24) {
+        if (terrainTypeAt(distance + x - carX) === "bridge") {
+            const y = groundY(x);
+            ctx.fillStyle = "#9b5b36";
+            ctx.fillRect(x, y + 2, 24, 14);
+            ctx.strokeStyle = "#d4945d";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y + 2, 24, 14);
+        }
+    }
 
     while (nextCoinX < distance + width - carX + 400) {
         coins.push({
@@ -331,7 +387,11 @@ function draw(timestamp) {
 
     for (const coin of coins) {
         const coinX = coin.x - distance + carX;
-        const coinY = groundY(coinX) - 55;
+        const coinType = terrainTypeAt(coin.x);
+        const coinY =
+        groundY(coinX) -
+        (coinType === "bridge" ? 75 : 65) +
+        Math.sin(coin.x * 0.013) * 10;
 
         if (!coin.collected && Math.abs(coin.x - distance) < 28) {
             coin.collected = true;
