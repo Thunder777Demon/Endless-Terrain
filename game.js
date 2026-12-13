@@ -26,6 +26,107 @@ let wheelieAngle = 0;
 let tippingOver = false;
 let angularVelocity = 0;
 let crashed = false;
+let audioContext = null;
+let engineOscillator = null;
+let engineGain = null;
+
+function getAudioContext() {
+    const AudioContextType =
+        window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextType) return null;
+
+    if(!audioContext) {
+        audioContext = new AudioContextType();
+    }
+
+    if (audioContext.state === "suspended") {
+        audioContext.resume();
+    }
+
+    return audioContext;
+}
+
+function startEngineSound() {
+    if (engineOscillator) return;
+
+    const audio = getAudioContext();
+    if (!audio) return;
+
+    engineOscillator = audio.createOscillator();
+    engineGain = audio.createGain();
+
+    engineOscillator.type = "sawtooth";
+    engineOscillator.frequency.setValueAtTime(
+        80 + speed,
+        audio.currentTime
+    );
+    engineGain.gain.setValueAtTime(0.001, audio.currentTime);
+    engineGain.gain.linearRampToValueAtTime(0.025, audio.currentTime + 0.1);
+
+    engineOscillator.connect(engineGain);
+    engineGain.connect(audio.destination);
+    engineOscillator.start();
+}
+
+function stopEngineSound() {
+    if (!engineOscillator || !audioContext) return;
+
+    const oscillator = engineOscillator;
+    const gain = engineGain;
+    const now = audioContext.currentTime;
+
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(0.001, now, 0.04);
+    oscillator.stop(now + 0.2);
+
+    engineOscillator = null;
+    engineGain = null;
+}
+
+function playBrakeSound() {
+    const audio = getAudioContext();
+    if (!audio) return;
+
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    const now = audio.currentTime;
+
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(240, now);
+    oscillator.frequency.exponentialRampToValueAtTime(90, now + 0.18);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.035, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now+ 0.2);
+
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.21);
+}
+
+function playCoinSound() {
+    const audio = getAudioContext();
+    if (!audio) return;
+
+    [880, 1175].forEach((frequency, index) => {
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+        const start = audio.currentTime + index * 0.08;
+
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.07, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+        oscillator.start(start);
+        oscillator.stop(start + 0.19);
+    });
+}
 
 function endRun() {
     if (crashed) return;
@@ -75,6 +176,14 @@ function draw(timestamp) {
         speed = Math.min(maxSpeed, speed + acceleration * deltaTime);
     } else {
         speed = Math.max(0, speed - coasting * deltaTime);
+    }
+
+    if (engineOscillator && audioContext) {
+        engineOscillator.frequency.setTargetAtTime(
+            80 + speed,
+            audioContext.currentTime,
+            0.06
+        );
     }
 
     distance += speed * deltaTime;
@@ -227,6 +336,7 @@ function draw(timestamp) {
         if (!coin.collected && Math.abs(coin.x - distance) < 28) {
             coin.collected = true;
             score++;
+            playCoinSound();
             scoreDisplay.textContent = "Coins🪙: " + score;
         }
 
@@ -313,16 +423,41 @@ window.addEventListener("keydown", (event) => {
         restartGame();
         return;
     }
-    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-        event.preventDefault();
-        keys.add(event.key);
+
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+
+    event.preventDefault();
+
+    const alreadyDown = keys.has(event.key);
+    keys.add(event.key);
+
+    if (alreadyDown) return;
+
+    if (event.key === "ArrowRight" && !keys.has("ArrowLeft")) {
+        startEngineSound();
+    }
+
+    if (event.key === "ArrowLeft") {
+        stopEngineSound();
+        playBrakeSound();
     }
 });
 
 window.addEventListener("keyup", (event) => {
     keys.delete(event.key);
+
+    if (event.key==="ArrowRight") {
+        stopEngineSound();
+    }
+
+    if (event.key === "ArrowLeft" && keys.has ("ArrowRight")) {
+        startEngineSound();
+    }
 });
 
-window.addEventListener("blur", () => keys.clear());
+window.addEventListener("blur", () => {
+    keys.clear();
+    stopEngineSound();
+});
 
 requestAnimationFrame(draw);
