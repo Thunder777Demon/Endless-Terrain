@@ -236,8 +236,8 @@ function draw(timestamp) {
         return y;
     };
 
-    const rearWheelX = carX -34 * scale;
-    const frontWheelX = carX + 38 * scale;
+    const rearWheelX = carX -55 * scale;
+    const frontWheelX = carX + 70 * scale;
 
     const rearGroundY = groundY(rearWheelX);
     const frontGroundY = groundY(frontWheelX);
@@ -416,63 +416,115 @@ function draw(timestamp) {
     ctx.rotate(carAngle);
     ctx.translate(-rearWheelX, -wheelY);
 
+    ctx.beginPath();
+    ctx.moveTo(carX - 84 * scale, wheelY - 16 * scale);
+    ctx. lineTo(carX - 92 * scale, wheelY - 34 * scale);
+    ctx. lineTo(carX - 78 * scale, wheelY - 48 * scale);
+    ctx. lineTo(carX - 52 * scale, wheelY - 52 * scale);
+    ctx. lineTo(carX - 38 * scale, wheelY - 69 * scale);
+    ctx.quadraticCurveTo(
+        carX - 34 * scale, wheelY - 75 * scale,
+        carX - 22 * scale, wheelY - 76 * scale
+    );
+    ctx.lineTo(carX + 12 * scale, wheelY - 75 * scale);
+    ctx.quadraticCurveTo(
+        carX + 27 * scale, wheelY - 74 * scale,
+        carX + 37 * scale, wheelY - 62 * scale
+    );
+    ctx.lineTo(carX + 49 * scale, wheelY - 52 * scale);
+    ctx.lineTo(carX + 76 * scale, wheelY - 47 * scale);
+    ctx.quadraticCurveTo(
+        carX + 96 * scale, wheelY - 43 * scale,
+        carX + 106 * scale, wheelY - 31 * scale
+    );
+    ctx.lineTo(carX + 113 * scale, wheelY - 17 * scale);
+    ctx.lineTo(carX + 108 * scale, wheelY - 10 * scale);
+    ctx.lineTo(carX - 76 * scale, wheelY - 10 * scale);
+    ctx.quadraticCurveTo(
+        carX - 83 * scale, wheelY - 10 * scale,
+        carX - 84 * scale, wheelY - 16 * scale
+    );
+    ctx.closePath();
+    ctx.fillStyle = "#ffb900";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(carX - 34 * scale, wheelY - 66 * scale);
+    ctx.lineTo(carX - 20 * scale, wheelY - 71 * scale);
+    ctx.lineTo(carX + 5 * scale, wheelY - 70 * scale);
+    ctx.lineTo(carX + 5 * scale, wheelY - 54 * scale);
+    ctx.lineTo(carX - 47 * scale, wheelY - 54 * scale);
+    ctx.closePath();
+    ctx.fillStyle = "#171824";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(carX + 10 * scale, wheelY - 70 * scale);
+    ctx.lineTo(carX + 22 * scale, wheelY - 66 * scale);
+    ctx.lineTo(carX + 41 * scale, wheelY - 54 * scale);
+    ctx.lineTo(carX + 10 * scale, wheelY - 54 * scale);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(carX + 7 * scale, wheelY - 71 * scale);
+    ctx.lineTo(carX + 8 * scale, wheelY - 52 * scale);
+    ctx.moveTo(carX - 5 * scale, wheelY - 51 * scale);
+    ctx.lineTo(carX + 8 * scale, wheelY - 17 * scale);
+    ctx.strokeStyle = "#d88c00";
+    ctx.lineWidth = 2 * scale;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(carX - 73 * scale, wheelY - 44 * scale);
+    ctx.lineTo(carX - 40 * scale, wheelY - 47 * scale);
+    ctx.lineTo(carX + 44 * scale, wheelY - 47 * scale);
+    ctx.strokeStyle = "#ffe06a";
+    ctx.lineWidth = 3 * scale;
+    ctx.stroke();
+
+    ctx.fillStyle = "#f43f5e";
+    ctx.fillRect(carX - 84 * scale, wheelY - 39 * scale, 5 * scale, 12 * scale);
+
+    ctx.fillStyle = "#fff2a6"
+    ctx.fillRect(carX + 101 * scale, wheelY - 27 * scale, 7 * scale, 4 * scale);
+
     for (const wheelX of [rearWheelX, frontWheelX]) {
         ctx.beginPath();
-        ctx.arc(wheelX, wheelY, 13 * scale, 0, Math.PI * 2);
-        ctx.fillStyle = "#090b16";
+        ctx.arc(wheelX, wheelY, 14 * scale, 0, Math.PI * 2);
+        ctx.fillStyle = "#20212a";
         ctx.fill();
-        ctx.lineWidth = 4 * scale;
-        ctx.strokeStyle = "#ff5b83";
-        ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(wheelX, wheelY, 4 * scale, 0, Math.PI * 2);
-        ctx.fillStyle = "#78a0ff";
+        ctx.arc(wheelX, wheelY, 9 * scale, 0, Math.PI * 2);
+        ctx.fillStyle = "#e8edf5";
+        ctx.fill();
+
+        ctx.strokeStyle = "#555b68";
+        ctx.lineWidth = 2 * scale;
+
+        for (let spoke = 0; spoke < 8; spoke++) {
+            const angle = spoke * Math.PI / 4;
+
+            ctx.beginPath();
+            ctx.moveTo(
+                wheelX + Math.cos(angle) * 2 * scale,
+                wheelY + Math.sin(angle) * 2 * scale
+            );
+            ctx.lineTo(
+                wheelX + Math.cos(angle) * 8 * scale,
+                wheelY + Math.sin(angle) * 8 * scale
+            );
+            ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(wheelX, wheelY, 2.5 * scale, 0, Math.PI * 2);
+        ctx.fillStyle = "#343843";
         ctx.fill();
     }
 
-    ctx.beginPath();
-    ctx.moveTo(carX - 61 * scale, wheelY - 18 * scale);
-    ctx.lineTo(carX - 42 * scale, wheelY - 34 * scale);
-    ctx.lineTo(carX + 25 * scale, wheelY - 34* scale);
-    ctx.lineTo(carX + 53 * scale, wheelY - 18 * scale);
-    ctx.lineTo(carX + 57 * scale, wheelY + 10 * scale);
-    ctx.lineTo(carX -58 * scale, wheelY - 10 * scale);
-    ctx.closePath();
-    ctx.fillStyle = "#ed3f70";
-    ctx.fill();
-
-    ctx.fillStyle = "#ff91b2";
-    ctx.fillRect(carX - 28 * scale, wheelY - 25 * scale, 32 * scale, 15 * scale);
-
-    ctx.fillStyle = "#ffd1df";
-    ctx.fillRect(carX - 28 * scale, wheelY - 25 * scale, 9 * scale, 5 * scale);
-
-    ctx.lineCap ="round";
-    ctx.lineJoin = "round";
-
-    ctx.beginPath();
-    ctx.arc(carX - 3 * scale, wheelY - 55 * scale, 10 * scale, 0, Math.PI * 2);
-  ctx.fillStyle = "#ffd3bd";
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(carX - 3 * scale, wheelY - 44 * scale);
-  ctx.lineTo(carX - 7 * scale, wheelY - 25 * scale);
-  ctx.lineTo(carX + 12 * scale, wheelY - 16 * scale);
-  ctx.moveTo(carX - 6 * scale, wheelY - 25 * scale);
-  ctx.lineTo(carX - 24 * scale, wheelY - 17 * scale);
-  ctx.strokeStyle = "#68a0ff";
-  ctx.lineWidth = 9 * scale;
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(carX - 2 * scale, wheelY - 38 * scale);
-  ctx.lineTo(carX + 18 * scale, wheelY - 30 * scale);
-  ctx.strokeStyle = "#ffd3bd";
-  ctx.lineWidth = 6 * scale;
-  ctx.stroke();
-  ctx.restore();
+    ctx.restore();
 
   requestAnimationFrame(draw);
 }
