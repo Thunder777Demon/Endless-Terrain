@@ -26,6 +26,7 @@ let chassisVelocityY = 0;
 let airborne = false;
 let previousSlope = 0;
 let airborneVelocity = 0;
+let angularVelocity = 0;
 let crashed = false;
 
 function restartGame() {
@@ -37,8 +38,6 @@ function restartGame() {
     chassisY = null;
     chassisVelocityY = 0;
     nextCoinX = coinPositions[coinPositions.length - 1] + 300;
-    carLift = 0;
-    verticalVelocity = 0;
     angularVelocity = 0;
     airborne = false;
     airborneVelocity = 0;
@@ -110,6 +109,17 @@ function draw(timestamp) {
         frontWheelX - rearWheelX
     );
 
+    const reachedCrest =
+        previousSlope < 0 &&
+        slopeAngle >= 0 &&
+        speed >= 300;
+    if (!airborne && reachedCrest) {
+        airborne = true;
+        airborneVelocity = -Math.min(180, speed * 0.45);
+    }
+
+    previousSlope = slopeAngle;
+
     if (chassisY === null) {
         chassisY = targetWheelY;
     }
@@ -121,9 +131,11 @@ function draw(timestamp) {
         if (chassisY >= targetWheelY) {
             chassisY = targetWheelY;
             airborne = false;
+            angularVelocity = 0;
             airborneVelocity = 0;
             chassisVelocityY = 0;
         }
+
     } else {
         const springRestY = targetWheelY - 900 / 80;
         const verticalAcceleration =
@@ -137,8 +149,23 @@ function draw(timestamp) {
 
     const wheelY = chassisY;
 
-    carAngle +=
-        (slopeAngle - carAngle) * Math.min(1, deltaTime *8);
+    if (airborne) {
+        const targetAngularVelocity = keys.has("ArrowRight")
+            ? -0.8
+            : keys.has("ArrowLeft")
+                ? 0.8
+                : 0;
+
+            angularVelocity +=
+                (targetAngularVelocity - angularVelocity) *
+                Math.min(1, deltaTime * 4);
+
+            carAngle += angularVelocity * deltaTime;
+    } else {
+        angularVelocity = 0;
+        carAngle +=
+            (slopeAngle - carAngle) * Math.min(1, deltaTime * 4);
+    }
     const sky = ctx.createLinearGradient(0, 0, 0, height);
     sky.addColorStop(0, "#10142c");
     sky.addColorStop(0.55, "#292044");
